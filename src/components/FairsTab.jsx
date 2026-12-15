@@ -1,26 +1,27 @@
 import { useState } from 'react';
+import EventModal from './EventModal.jsx';
+import BulkAddModal from './BulkAddModal.jsx';
+import { STATUS_CLASS, fmtShort, blankEvent, newId } from '../lib/events.js';
 
-const STATUSES = ['want to apply', 'applied', 'accepted', 'confirmed', 'passed'];
-const STATUS_CLASS = {
-  'want to apply': 'd-want',
-  'applied': 'd-applied',
-  'accepted': 'd-accept',
-  'confirmed': 'd-accept',
-  'passed': 'd-pass',
-};
-
-const BLANK_FAIR = { name: '', dates: '', location: '', type: '', booth: '', deadline: '', status: 'want to apply', notes: '' };
 const BLANK_ORG = { name: '', description: '' };
 
-function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-
 export default function FairsTab({ data, updateData }) {
-  const fairs = data.fairs || [];
+  const events = data.events || [];
   const organizers = data.organizers || [];
-  const [fairForm, setFairForm] = useState(null);
+  const [eventForm, setEventForm] = useState(null);
   const [orgForm, setOrgForm] = useState(null);
+  const [bulk, setBulk] = useState(false);
 
-  // --- organizers ---
+  // events (shared db)
+  const putEvent = (ev) => updateData(prev => {
+    const list = prev.events || [];
+    if (ev.id && list.some(e => e.id === ev.id)) return { ...prev, events: list.map(e => e.id === ev.id ? ev : e) };
+    return { ...prev, events: [...list, { ...ev, id: ev.id || newId('e') }] };
+  });
+  const removeEvent = (id) => updateData(prev => ({ ...prev, events: (prev.events || []).filter(e => e.id !== id) }));
+  const addBulk = (list) => { updateData(prev => ({ ...prev, events: [...(prev.events || []), ...list] })); setBulk(false); };
+
+  // organizers
   const saveOrg = () => {
     if (!orgForm.name.trim()) return;
     const clean = { ...orgForm, name: orgForm.name.trim(), description: orgForm.description.trim() };
@@ -36,25 +37,11 @@ export default function FairsTab({ data, updateData }) {
     updateData(prev => ({ ...prev, organizers: (prev.organizers || []).filter(o => o.id !== id) }));
   };
 
-  // --- fairs / events ---
-  const saveFair = () => {
-    if (!fairForm.name.trim()) return;
-    const clean = { ...fairForm, name: fairForm.name.trim() };
-    updateData(prev => {
-      const list = prev.fairs || [];
-      if (clean.id) return { ...prev, fairs: list.map(f => f.id === clean.id ? clean : f) };
-      return { ...prev, fairs: [...list, { ...clean, id: newId('fair-') }] };
-    });
-    setFairForm(null);
-  };
-  const removeFair = (id) => {
-    if (!confirm('Delete this event?')) return;
-    updateData(prev => ({ ...prev, fairs: (prev.fairs || []).filter(f => f.id !== id) }));
-  };
+  const sorted = [...events].sort((a, b) => (a.start || '').localeCompare(b.start || ''));
 
   return (
     <>
-      <p className="lead">LA-area fairs, markets, and conventions to table at — plus the organizers whose rosters we keep tabs on for when they announce something.</p>
+      <p className="lead">LA-area fairs, markets, and conventions to table at — plus the organizers whose rosters we watch for announcements. Events here also show on the Calendar (same list).</p>
 
       {/* Organizers */}
       <div className="subhead">
@@ -80,10 +67,11 @@ export default function FairsTab({ data, updateData }) {
       {/* Events */}
       <div className="subhead">
         <h2 className="sec">Events</h2>
-        <button className="addbtn" onClick={() => setFairForm({ ...BLANK_FAIR })}><span className="plus">＋</span> Add</button>
+        <button className="ghost" onClick={() => setBulk(true)}>Bulk JSON</button>
+        <button className="addbtn" onClick={() => setEventForm(blankEvent())}><span className="plus">＋</span> Add</button>
       </div>
       <div className="legend">
-        {STATUSES.map(s => (
+        {['want to apply', 'applied', 'accepted', 'confirmed', 'passed'].map(s => (
           <span className="pill" key={s}><span className={`dot ${STATUS_CLASS[s]}`}></span>{s}</span>
         ))}
       </div>
@@ -97,25 +85,30 @@ export default function FairsTab({ data, updateData }) {
               </tr>
             </thead>
             <tbody>
-              {fairs.length === 0 && (
+              {sorted.length === 0 && (
                 <tr><td colSpan={9}><div className="empty">
-                  <div className="big">No events logged yet</div>
-                  Hit <b>+ Add</b> to log one — name it even without all the details.
+                  <div className="big">No events yet</div>
+                  Hit <b>+ Add</b> or <b>Bulk JSON</b> to log some.
                 </div></td></tr>
               )}
-              {fairs.map(f => (
+              {sorted.map(f => (
                 <tr key={f.id}>
-                  <td><b>{f.name}</b></td>
-                  <td className="mono">{f.dates || '—'}</td>
+                  <td>
+                    <span className="evswatch" style={{ background: f.color || '#64748B' }}></span>
+                    {f.link
+                      ? <a className="evlink" href={f.link} target="_blank" rel="noreferrer">{f.name} ↗</a>
+                      : <b>{f.name}</b>}
+                  </td>
+                  <td className="mono">{fmtShort(f.start, f.end)}</td>
                   <td>{f.location || '—'}</td>
                   <td>{f.type || '—'}</td>
                   <td className="mono">{f.booth || '—'}</td>
                   <td className="mono">{f.deadline || '—'}</td>
-                  <td><span className="spill"><span className={`dot ${STATUS_CLASS[f.status] || 'd-want'}`}></span>{f.status || 'want to apply'}</span></td>
+                  <td>{f.status ? <span className="spill"><span className={`dot ${STATUS_CLASS[f.status] || 'd-want'}`}></span>{f.status}</span> : <span className="muted">—</span>}</td>
                   <td>{f.notes || '—'}</td>
                   <td className="rowacts">
-                    <button className="iconbtn" onClick={() => setFairForm({ ...f })}>Edit</button>
-                    <button className="iconbtn del" onClick={() => removeFair(f.id)}>✕</button>
+                    <button className="iconbtn" onClick={() => setEventForm({ ...f })}>Edit</button>
+                    <button className="iconbtn del" onClick={() => { if (confirm('Delete this event?')) removeEvent(f.id); }}>✕</button>
                   </td>
                 </tr>
               ))}
@@ -124,7 +117,17 @@ export default function FairsTab({ data, updateData }) {
         </div>
       </div>
 
-      {/* Organizer modal */}
+      {eventForm && (
+        <EventModal
+          initial={eventForm}
+          onSave={(ev) => { putEvent(ev); setEventForm(null); }}
+          onClose={() => setEventForm(null)}
+          onDelete={(id) => { if (confirm('Delete this event?')) { removeEvent(id); setEventForm(null); } }}
+        />
+      )}
+
+      {bulk && <BulkAddModal onAdd={addBulk} onClose={() => setBulk(false)} />}
+
       {orgForm && (
         <div className="overlay on" onClick={e => { if (e.target.classList.contains('overlay')) setOrgForm(null); }}>
           <div className="formcard" role="dialog" aria-modal="true">
@@ -142,55 +145,6 @@ export default function FairsTab({ data, updateData }) {
               <div style={{ display: 'flex', gap: 10 }}>
                 <button className="ghost" onClick={() => setOrgForm(null)}>Cancel</button>
                 <button className="primary" onClick={saveOrg}>Save</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Event modal */}
-      {fairForm && (
-        <div className="overlay on" onClick={e => { if (e.target.classList.contains('overlay')) setFairForm(null); }}>
-          <div className="formcard" role="dialog" aria-modal="true">
-            <h3>{fairForm.id ? 'Edit event' : 'Add event'}</h3>
-            <div className="fld"><label>Name</label>
-              <input type="text" value={fairForm.name} autoFocus placeholder="e.g. Raz Fest 2026"
-                onChange={e => setFairForm({ ...fairForm, name: e.target.value })} /></div>
-            <div className="row2">
-              <div className="fld"><label>Dates</label>
-                <input type="text" value={fairForm.dates} placeholder="Sep 19–20"
-                  onChange={e => setFairForm({ ...fairForm, dates: e.target.value })} /></div>
-              <div className="fld"><label>Booth cost</label>
-                <input type="text" value={fairForm.booth} placeholder="$500"
-                  onChange={e => setFairForm({ ...fairForm, booth: e.target.value })} /></div>
-            </div>
-            <div className="row2">
-              <div className="fld"><label>Location</label>
-                <input type="text" value={fairForm.location} placeholder="Gallery Nucleus"
-                  onChange={e => setFairForm({ ...fairForm, location: e.target.value })} /></div>
-              <div className="fld"><label>Type</label>
-                <input type="text" value={fairForm.type} placeholder="Craft market / con"
-                  onChange={e => setFairForm({ ...fairForm, type: e.target.value })} /></div>
-            </div>
-            <div className="row2">
-              <div className="fld"><label>App deadline</label>
-                <input type="text" value={fairForm.deadline} placeholder="Oct 15"
-                  onChange={e => setFairForm({ ...fairForm, deadline: e.target.value })} /></div>
-              <div className="fld"><label>Status</label>
-                <select value={fairForm.status} onChange={e => setFairForm({ ...fairForm, status: e.target.value })}>
-                  {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select></div>
-            </div>
-            <div className="fld"><label>Notes</label>
-              <textarea value={fairForm.notes} placeholder="Hours, organizer, anything worth remembering…"
-                onChange={e => setFairForm({ ...fairForm, notes: e.target.value })} /></div>
-            <div className="formacts">
-              {fairForm.id
-                ? <button className="iconbtn del" onClick={() => { removeFair(fairForm.id); setFairForm(null); }}>Delete</button>
-                : <span />}
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button className="ghost" onClick={() => setFairForm(null)}>Cancel</button>
-                <button className="primary" onClick={saveFair}>Save</button>
               </div>
             </div>
           </div>

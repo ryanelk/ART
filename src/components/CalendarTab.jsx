@@ -1,34 +1,18 @@
 import { useState } from 'react';
+import EventModal from './EventModal.jsx';
+import { MONTHS, iso, parseISO, dayDiff, fmtRange, newId, blankEvent, isISO } from '../lib/events.js';
 
-const COLORS = [
-  { name: 'Pink', hex: '#E23E6D' }, { name: 'Teal', hex: '#0E9E86' }, { name: 'Amber', hex: '#D68A12' },
-  { name: 'Blue', hex: '#2C6ED6' }, { name: 'Purple', hex: '#8B5CF6' }, { name: 'Green', hex: '#1B9E5A' },
-  { name: 'Coral', hex: '#F26D5B' }, { name: 'Slate', hex: '#64748B' },
-];
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const LANE_TOP = 26, LANE_H = 21;
 
-const pad = n => String(n).padStart(2, '0');
-const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-function parseISO(s) { const [y, m, d] = s.split('-').map(Number); const dt = new Date(y, m - 1, d); dt.setHours(0, 0, 0, 0); return dt; }
-const dayDiff = (a, b) => Math.round((a - b) / 86400000);
-function fmtRange(s, e) {
-  const a = parseISO(s), b = parseISO(e), mo = x => MONTHS[x.getMonth()].slice(0, 3);
-  if (s === e) return mo(a) + ' ' + a.getDate() + ', ' + a.getFullYear();
-  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return mo(a) + ' ' + a.getDate() + '–' + b.getDate() + ', ' + a.getFullYear();
-  if (a.getFullYear() === b.getFullYear()) return mo(a) + ' ' + a.getDate() + ' – ' + mo(b) + ' ' + b.getDate() + ', ' + a.getFullYear();
-  return mo(a) + ' ' + a.getDate() + ', ' + a.getFullYear() + ' – ' + mo(b) + ' ' + b.getDate() + ', ' + b.getFullYear();
-}
-function newId(p) { return (p || 'e') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-
 export default function CalendarTab({ data, updateData }) {
-  const events = data.events || [];
+  const allEvents = data.events || [];
+  const events = allEvents.filter(e => isISO(e.start)); // calendar needs real dates
   const weekly = data.weekly || [];
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const [viewY, setViewY] = useState(today.getFullYear());
   const [viewM, setViewM] = useState(today.getMonth());
   const [form, setForm] = useState(null);
-  const [tip, setTip] = useState(null); // {ev, x, y}
+  const [tip, setTip] = useState(null);
   const [weeklyAdding, setWeeklyAdding] = useState(false);
   const [weeklyText, setWeeklyText] = useState('');
 
@@ -38,8 +22,8 @@ export default function CalendarTab({ data, updateData }) {
 
   const putEvent = (ev) => updateData(prev => {
     const list = prev.events || [];
-    if (ev.id) return { ...prev, events: list.map(e => e.id === ev.id ? ev : e) };
-    return { ...prev, events: [...list, { ...ev, id: newId('e') }] };
+    if (ev.id && list.some(e => e.id === ev.id)) return { ...prev, events: list.map(e => e.id === ev.id ? ev : e) };
+    return { ...prev, events: [...list, { ...ev, id: ev.id || newId('e') }] };
   });
   const removeEvent = (id) => updateData(prev => ({ ...prev, events: (prev.events || []).filter(e => e.id !== id) }));
 
@@ -52,16 +36,7 @@ export default function CalendarTab({ data, updateData }) {
 
   const openAdd = (presetDate) => {
     const start = presetDate || iso(new Date(viewY, viewM, Math.min(today.getDate(), new Date(viewY, viewM + 1, 0).getDate())));
-    setForm({ name: '', description: '', start, end: start, color: COLORS[0].hex });
-  };
-  const openEdit = (ev) => setForm({ ...ev });
-  const closeForm = () => setForm(null);
-  const saveForm = () => {
-    if (!form.name.trim() || !form.start) return;
-    let { start, end } = form; end = end || start;
-    if (end < start) { const t = start; start = end; end = t; }
-    putEvent({ ...form, name: form.name.trim(), description: (form.description || '').trim(), start, end });
-    closeForm();
+    setForm(blankEvent(start));
   };
 
   // Build weeks
@@ -69,7 +44,7 @@ export default function CalendarTab({ data, updateData }) {
   const total = new Date(viewY, viewM + 1, 0).getDate();
   const nWeeks = Math.ceil((firstWeekday + total) / 7);
   const gridStart = new Date(viewY, viewM, 1 - firstWeekday); gridStart.setHours(0, 0, 0, 0);
-  const evs = events.map(e => ({ ...e, s: parseISO(e.start), e2: parseISO(e.end) }));
+  const evs = events.map(e => ({ ...e, s: parseISO(e.start), e2: parseISO(isISO(e.end) ? e.end : e.start) }));
 
   const weeks = [];
   for (let w = 0; w < nWeeks; w++) {
@@ -92,14 +67,14 @@ export default function CalendarTab({ data, updateData }) {
 
   const monStart = new Date(viewY, viewM, 1), monEnd = new Date(viewY, viewM + 1, 0);
   monStart.setHours(0, 0, 0, 0); monEnd.setHours(0, 0, 0, 0);
-  const monthList = events.filter(e => parseISO(e.start) <= monEnd && parseISO(e.end) >= monStart).sort((a, b) => a.start.localeCompare(b.start));
-  const upcoming = events.filter(e => parseISO(e.end) >= monStart).sort((a, b) => a.start.localeCompare(b.start))[0];
+  const monthList = events.filter(e => parseISO(e.start) <= monEnd && parseISO(isISO(e.end) ? e.end : e.start) >= monStart).sort((a, b) => a.start.localeCompare(b.start));
+  const upcoming = events.filter(e => parseISO(isISO(e.end) ? e.end : e.start) >= monStart).sort((a, b) => a.start.localeCompare(b.start))[0];
 
   const tipStyle = tip ? { left: Math.min(tip.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 1000) - 260) + 'px', top: (tip.y + 14) + 'px' } : {};
 
   return (
     <>
-      <p className="lead">Block out art fairs, game jams, and challenges over their real dates. Click <b>+ Add event</b> or any day to drop one in. Hover a bar for details.</p>
+      <p className="lead">Every event from the Art Fairs tab plus your challenges, over their real dates. Click <b>+ Add event</b> or any day to drop one in. Hover a bar for details.</p>
 
       <div className="weekly">
         <b>Always-on weekly:</b>
@@ -155,7 +130,7 @@ export default function CalendarTab({ data, updateData }) {
                   onMouseEnter={ev => setTip({ ev: b.e, x: ev.clientX, y: ev.clientY })}
                   onMouseMove={ev => setTip(t => t ? { ...t, x: ev.clientX, y: ev.clientY } : t)}
                   onMouseLeave={() => setTip(null)}
-                  onClick={ev => { ev.stopPropagation(); openEdit(b.e); }}>
+                  onClick={ev => { ev.stopPropagation(); setForm({ ...b.e }); }}>
                   {(b.cl ? '‹ ' : '') + b.e.name}
                 </div>
               ))}
@@ -167,8 +142,9 @@ export default function CalendarTab({ data, updateData }) {
       {tip && (
         <div className="caltip on" style={tipStyle}>
           <div className="tt"><span className="swdot" style={{ background: tip.ev.color || '#64748B' }}></span>{tip.ev.name}</div>
-          <div className="td">{fmtRange(tip.ev.start, tip.ev.end)}</div>
-          {tip.ev.description && <div className="tdesc">{tip.ev.description}</div>}
+          <div className="td">{fmtRange(tip.ev.start, isISO(tip.ev.end) ? tip.ev.end : tip.ev.start)}</div>
+          {tip.ev.location && <div className="tdesc">📍 {tip.ev.location}</div>}
+          {tip.ev.notes && <div className="tdesc">{tip.ev.notes}</div>}
         </div>
       )}
 
@@ -178,20 +154,22 @@ export default function CalendarTab({ data, updateData }) {
           {monthList.length === 0 && (
             <div className="none">
               {upcoming
-                ? <>Nothing in {MONTHS[viewM]}. Next up: <b>{upcoming.name}</b> — {fmtRange(upcoming.start, upcoming.end)}.</>
-                : <>No events yet. Click <b>+ Add event</b> or any day to add one.</>}
+                ? <>Nothing in {MONTHS[viewM]}. Next up: <b>{upcoming.name}</b> — {fmtRange(upcoming.start, isISO(upcoming.end) ? upcoming.end : upcoming.start)}.</>
+                : <>No dated events yet. Click <b>+ Add event</b> or any day to add one.</>}
             </div>
           )}
           {monthList.map(e => (
             <div className="erow" key={e.id}>
               <span className="swdot" style={{ background: e.color || '#64748B' }}></span>
               <div className="body">
-                <div className="en">{e.name}</div>
-                <div className="ed">{fmtRange(e.start, e.end)}</div>
-                {e.description && <div className="edesc">{e.description}</div>}
+                <div className="en">{e.name}
+                  {e.link && <a className="evlink" href={e.link} target="_blank" rel="noreferrer"> ↗</a>}
+                </div>
+                <div className="ed">{fmtRange(e.start, isISO(e.end) ? e.end : e.start)}{e.location ? ' · ' + e.location : ''}</div>
+                {e.notes && <div className="edesc">{e.notes}</div>}
               </div>
               <div className="acts">
-                <button className="iconbtn" onClick={() => openEdit(e)}>Edit</button>
+                <button className="iconbtn" onClick={() => setForm({ ...e })}>Edit</button>
                 <button className="iconbtn del" onClick={() => { if (confirm('Delete this event?')) removeEvent(e.id); }}>✕</button>
               </div>
             </div>
@@ -199,45 +177,15 @@ export default function CalendarTab({ data, updateData }) {
         </div>
       </details>
 
-      <div className="note"><b>Heads up:</b> game-jam dates shift every year — confirm the current year before you lock one in. The art challenges pre-loaded here are starter defaults; edit or delete any of them.</div>
+      <div className="note"><b>Heads up:</b> game-jam dates shift every year — confirm the current year before you lock one in. The pre-loaded challenges are starter defaults; edit or delete any of them.</div>
 
       {form && (
-        <div className="overlay on" onClick={e => { if (e.target.classList.contains('overlay')) closeForm(); }}>
-          <div className="formcard" role="dialog" aria-modal="true">
-            <h3>{form.id ? 'Edit event' : 'Add event'}</h3>
-            <div className="fld"><label>Name</label>
-              <input type="text" value={form.name} autoFocus placeholder="e.g. GMTK Game Jam"
-                onChange={e => setForm({ ...form, name: e.target.value })} /></div>
-            <div className="fld"><label>Description</label>
-              <textarea value={form.description} placeholder="What it is, why it matters, links…"
-                onChange={e => setForm({ ...form, description: e.target.value })} /></div>
-            <div className="row2">
-              <div className="fld"><label>Start date</label>
-                <input type="date" value={form.start}
-                  onChange={e => { const start = e.target.value; setForm(f => ({ ...f, start, end: (!f.end || f.end < start) ? start : f.end })); }} /></div>
-              <div className="fld"><label>End date</label>
-                <input type="date" value={form.end}
-                  onChange={e => setForm({ ...form, end: e.target.value })} /></div>
-            </div>
-            <div className="fld"><label>Color</label>
-              <div className="swatches">
-                {COLORS.map(c => (
-                  <button key={c.hex} type="button" className="swatch" title={c.name} aria-label={c.name}
-                    aria-pressed={form.color === c.hex} style={{ background: c.hex }}
-                    onClick={() => setForm({ ...form, color: c.hex })} />
-                ))}
-              </div></div>
-            <div className="formacts">
-              {form.id
-                ? <button className="iconbtn del" onClick={() => { if (confirm('Delete this event?')) { removeEvent(form.id); closeForm(); } }}>Delete</button>
-                : <span />}
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button className="ghost" onClick={closeForm}>Cancel</button>
-                <button className="primary" onClick={saveForm}>Save</button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <EventModal
+          initial={form}
+          onSave={(ev) => { putEvent(ev); setForm(null); }}
+          onClose={() => setForm(null)}
+          onDelete={(id) => { if (confirm('Delete this event?')) { removeEvent(id); setForm(null); } }}
+        />
       )}
     </>
   );

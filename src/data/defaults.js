@@ -1,4 +1,4 @@
-export const STORAGE_KEY = 'art-data';
+export const STORAGE_KEY = 'art-data-v2';
 
 // Reference content (static — rendered, not stored in the gist DB).
 export const CHANNELS = {
@@ -20,35 +20,34 @@ export const CHANNELS = {
   },
 };
 
+const FAIR = '#0E9E86'; // teal — fairs/events
+
 // Dynamic data — this is what lives in the gist.
 export const DEFAULT_DATA = {
-  // Art organizers: collectives / galleries with artist rosters. They may not
-  // have events right now — tracked so we notice when they announce one.
   organizers: [
-    { id: 'org-takumi',   name: 'Takumi Valley',  description: 'Organizer of artists that hosts occasional events in Little Tokyo.' },
-    { id: 'org-1111',     name: '11:11',          description: 'SFV-based organizer of artists.' },
-    { id: 'org-indietoy', name: 'IndieToy',       description: 'Organizer of artists with a focus on physical toys.' },
+    { id: 'org-takumi',   name: 'Takumi Valley',   description: 'Organizer of artists that hosts occasional events in Little Tokyo.' },
+    { id: 'org-1111',     name: '11:11',           description: 'SFV-based organizer of artists.' },
+    { id: 'org-indietoy', name: 'IndieToy',        description: 'Organizer of artists with a focus on physical toys.' },
     { id: 'org-nucleus',  name: 'Gallery Nucleus', description: 'Art gallery that hosts events.' },
   ],
-  fairs: [
-    { id: 'fair-razfest',        name: 'Raz Fest 2026',    dates: 'Sep 19–20', location: 'Gallery Nucleus', type: '', booth: '', deadline: '', status: 'want to apply', notes: '11am–5pm' },
-    { id: 'fair-indietoycon',    name: 'IndieToyCon',      dates: 'Sep 12–13', location: 'Gallery Nucleus', type: '', booth: '', deadline: '', status: 'want to apply', notes: '11am–6pm' },
-    { id: 'fair-indiegamenight', name: 'Indie Game Night', dates: 'Oct 5',     location: '',               type: '', booth: '', deadline: '', status: 'want to apply', notes: '6pm–9pm' },
-    { id: 'fair-lazinefest',     name: 'LA Zine Fest',     dates: 'Nov 7',     location: '',               type: '', booth: '', deadline: '', status: 'want to apply', notes: '' },
-    { id: 'fair-animeexpo',      name: 'Anime Expo',       dates: 'Jul 2–5',   location: '',               type: '', booth: '', deadline: '', status: 'want to apply', notes: '' },
-    { id: 'fair-lightbox',       name: 'Lightbox Expo',    dates: 'Oct 23–25', location: '',               type: '', booth: '', deadline: '', status: 'want to apply', notes: '' },
-  ],
-  // Subreddits / Discord servers to post in — tracked as name + description.
-  social: { reddit: [], discord: [] },
-  // Always-on weekly rituals (e.g. hashtags) — add your own.
-  weekly: [],
+  // ONE events collection — shown in both the Art Fairs "Events" table and the Calendar.
   events: [
-    { id: 'seed-mermay',    name: 'Mermay',    color: '#E23E6D', description: 'Daily mermaid art — big, popular hashtag. Good sticker fodder.',            start: '2026-05-01', end: '2026-05-31' },
-    { id: 'seed-artfight',  name: 'Art Fight', color: '#8B5CF6', description: 'Character-art attack battle — very social, huge art-community engagement.',  start: '2026-07-01', end: '2026-07-31' },
-    { id: 'seed-smaugust',  name: 'Smaugust',  color: '#F26D5B', description: 'Daily dragons.',                                                              start: '2026-08-01', end: '2026-08-31' },
-    { id: 'seed-peachtober', name: 'Peachtober', color: '#F26D5B', description: 'Daily ink prompts (Peachtober list) — same span as Inktober, friendlier prompts.', start: '2026-10-01', end: '2026-10-31' },
-    { id: 'seed-huevember', name: 'Huevember', color: '#2C6ED6', description: 'Daily color-wheel challenge.',                                               start: '2026-11-01', end: '2026-11-30' },
+    // Real events to apply to / attend.
+    { id: 'fair-razfest',        name: 'Raz Fest 2026',    color: FAIR, start: '2026-09-19', end: '2026-09-20', status: 'want to apply', location: 'Gallery Nucleus', type: '', booth: '', deadline: '', link: '', notes: '11am–5pm' },
+    { id: 'fair-indietoycon',    name: 'IndieToyCon',      color: FAIR, start: '2026-09-12', end: '2026-09-13', status: 'want to apply', location: 'Gallery Nucleus', type: '', booth: '', deadline: '', link: '', notes: '11am–6pm' },
+    { id: 'fair-indiegamenight', name: 'Indie Game Night', color: FAIR, start: '2026-10-05', end: '2026-10-05', status: 'want to apply', location: '', type: '', booth: '', deadline: '', link: '', notes: '6pm–9pm' },
+    { id: 'fair-lazinefest',     name: 'LA Zine Fest',     color: FAIR, start: '2026-11-07', end: '2026-11-07', status: 'want to apply', location: '', type: '', booth: '', deadline: '', link: '', notes: '' },
+    { id: 'fair-animeexpo',      name: 'Anime Expo',       color: FAIR, start: '2027-07-02', end: '2027-07-05', status: 'want to apply', location: 'LA Convention Center', type: 'Convention', booth: '', deadline: '', link: '', notes: 'Assumed 2027 (July 2026 already passed) — adjust if needed.' },
+    { id: 'fair-lightbox',       name: 'Lightbox Expo',    color: FAIR, start: '2026-10-23', end: '2026-10-25', status: 'want to apply', location: '', type: 'Convention', booth: '', deadline: '', link: '', notes: '' },
+    // Content challenges (annual).
+    { id: 'seed-mermay',     name: 'Mermay',    color: '#E23E6D', start: '2026-05-01', end: '2026-05-31', status: '', location: '', type: '', booth: '', deadline: '', link: '', notes: 'Daily mermaid art — big, popular hashtag. Good sticker fodder.' },
+    { id: 'seed-artfight',   name: 'Art Fight', color: '#8B5CF6', start: '2026-07-01', end: '2026-07-31', status: '', location: '', type: '', booth: '', deadline: '', link: '', notes: 'Character-art attack battle — very social, huge art-community engagement.' },
+    { id: 'seed-smaugust',   name: 'Smaugust',  color: '#F26D5B', start: '2026-08-01', end: '2026-08-31', status: '', location: '', type: '', booth: '', deadline: '', link: '', notes: 'Daily dragons.' },
+    { id: 'seed-peachtober', name: 'Peachtober', color: '#64748B', start: '2026-10-01', end: '2026-10-31', status: '', location: '', type: '', booth: '', deadline: '', link: '', notes: 'Daily ink prompts (Peachtober list) — same span as Inktober, friendlier prompts.' },
+    { id: 'seed-huevember',  name: 'Huevember', color: '#2C6ED6', start: '2026-11-01', end: '2026-11-30', status: '', location: '', type: '', booth: '', deadline: '', link: '', notes: 'Daily color-wheel challenge.' },
   ],
+  social: { reddit: [], discord: [] },
+  weekly: [],
 };
 
 export function getInitialData() {
