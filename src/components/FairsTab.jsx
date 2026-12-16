@@ -3,7 +3,7 @@ import EventModal from './EventModal.jsx';
 import BulkAddModal from './BulkAddModal.jsx';
 import { STATUS_CLASS, fmtShort, blankEvent, newId } from '../lib/events.js';
 
-const BLANK_ORG = { name: '', description: '' };
+const BLANK_ORG = { name: '', description: '', ig: '', site: '' };
 
 export default function FairsTab({ data, updateData }) {
   const events = data.events || [];
@@ -24,7 +24,7 @@ export default function FairsTab({ data, updateData }) {
   // organizers
   const saveOrg = () => {
     if (!orgForm.name.trim()) return;
-    const clean = { ...orgForm, name: orgForm.name.trim(), description: orgForm.description.trim() };
+    const clean = { ...orgForm, name: orgForm.name.trim(), description: orgForm.description.trim(), ig: (orgForm.ig || '').replace(/^@/, '').trim(), site: (orgForm.site || '').trim() };
     updateData(prev => {
       const list = prev.organizers || [];
       if (clean.id) return { ...prev, organizers: list.map(o => o.id === clean.id ? clean : o) };
@@ -60,6 +60,8 @@ export default function FairsTab({ data, updateData }) {
               </span>
             </h3>
             <p>{o.description || '—'}</p>
+            {o.ig && <a className="evlink" href={"https://www.instagram.com/" + o.ig.replace(/^@/, "") + "/"} target="_blank" rel="noreferrer">@{o.ig.replace(/^@/, "")} ↗</a>}
+            {o.site && <a className="evlink" href={o.site.startsWith("http") ? o.site : "https://" + o.site} target="_blank" rel="noreferrer">{o.site.replace("https://", "").replace("http://", "")} ↗</a>}
           </div>
         ))}
       </div>
@@ -133,11 +135,17 @@ export default function FairsTab({ data, updateData }) {
           <div className="formcard" role="dialog" aria-modal="true">
             <h3>{orgForm.id ? 'Edit organizer' : 'Add organizer'}</h3>
             <div className="fld"><label>Name</label>
-              <input type="text" value={orgForm.name} autoFocus placeholder="e.g. Takumi Valley"
+              <input type="text" value={orgForm.name} autoFocus placeholder="e.g. Takumi Alley"
                 onChange={e => setOrgForm({ ...orgForm, name: e.target.value })} /></div>
             <div className="fld"><label>Description</label>
               <textarea value={orgForm.description} placeholder="Who they are, where they're based, what they run…"
                 onChange={e => setOrgForm({ ...orgForm, description: e.target.value })} /></div>
+            <div className="fld"><label>Instagram</label>
+              <input type="text" value={orgForm.ig || ''} placeholder="handle, e.g. takumialley"
+                onChange={e => setOrgForm({ ...orgForm, ig: e.target.value })} /></div>
+            <div className="fld"><label>Website</label>
+              <input type="text" value={orgForm.site || ''} placeholder="e.g. creativebrief.gg"
+                onChange={e => setOrgForm({ ...orgForm, site: e.target.value })} /></div>
             <div className="formacts">
               {orgForm.id
                 ? <button className="iconbtn del" onClick={() => { removeOrg(orgForm.id); setOrgForm(null); }}>Delete</button>

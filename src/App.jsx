@@ -3,6 +3,7 @@ import GistSetup from './components/GistSetup.jsx';
 import FairsTab from './components/FairsTab.jsx';
 import SocialTab from './components/SocialTab.jsx';
 import CalendarTab from './components/CalendarTab.jsx';
+import FeedTab from './components/FeedTab.jsx';
 import { loadData, saveData, getInitialData, migrateData } from './data/storage.js';
 import {
   getCredentials, saveCredentials, clearCredentials,
@@ -12,9 +13,10 @@ import {
 } from './data/gistStorage.js';
 
 const TABS = [
+  { id: 'feed', label: 'Feed' },
+  { id: 'calendar', label: 'Calendar' },
   { id: 'fairs', label: 'Art Fairs' },
   { id: 'social', label: 'Social' },
-  { id: 'calendar', label: 'Calendar' },
 ];
 
 const SYNC_DEBOUNCE_MS = 5 * 60 * 1000;
@@ -29,7 +31,7 @@ export default function App() {
   const [credentials, setCredentials] = useState(() => getCredentials());
   const [guestMode, setGuestModeState] = useState(() => isGuestMode());
   const [data, setData] = useState(null);
-  const [tab, setTab] = useState('fairs');
+  const [tab, setTab] = useState('feed');
   const [loading, setLoading] = useState(true);
   const [syncStatus, setSyncStatus] = useState('idle');
   const [syncError, setSyncError] = useState('');
@@ -205,6 +207,7 @@ export default function App() {
       </header>
 
       <div className="panel">
+        {tab === 'feed' && <FeedTab data={data} updateData={updateData} />}
         {tab === 'fairs' && <FairsTab data={data} updateData={updateData} />}
         {tab === 'social' && <SocialTab data={data} updateData={updateData} />}
         {tab === 'calendar' && <CalendarTab data={data} updateData={updateData} />}

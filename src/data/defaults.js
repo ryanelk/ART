@@ -25,10 +25,14 @@ const FAIR = '#0E9E86'; // teal — fairs/events
 // Dynamic data — this is what lives in the gist.
 export const DEFAULT_DATA = {
   organizers: [
-    { id: 'org-takumi',   name: 'Takumi Valley',   description: 'Organizer of artists that hosts occasional events in Little Tokyo.' },
-    { id: 'org-1111',     name: '11:11',           description: 'SFV-based organizer of artists.' },
-    { id: 'org-indietoy', name: 'IndieToy',        description: 'Organizer of artists with a focus on physical toys.' },
-    { id: 'org-nucleus',  name: 'Gallery Nucleus', description: 'Art gallery that hosts events.' },
+    { id: 'org-takumi',     name: 'Takumi Alley',          ig: 'takumialley',     description: 'Artist market & events in Little Tokyo (watch JACCC listings + their IG).' },
+    { id: 'org-1111',       name: '11:11',                 ig: '1111.projects',   description: 'SFV-based organizer of artists.' },
+    { id: 'org-indietoy',   name: 'IndieToy',              ig: 'indietoy.la',     description: 'Organizer focused on physical toys; runs IndieToyCon.' },
+    { id: 'org-nucleus',    name: 'Gallery Nucleus',       ig: 'gallerynucleus',  description: 'Art gallery (Alhambra) that hosts shows + events.' },
+    { id: 'org-glitchcity', name: 'Glitch City LA',        ig: 'glitchcityla',    description: 'LA indie game collective; events via Luma / the LA indie meetup.' },
+    { id: 'org-dames',      name: 'Dames 4 Games',         ig: 'dames_4_games',   description: 'LA game community.' },
+    { id: 'org-latinxgf',   name: 'Latinx Games Festival', ig: 'latinxgamesfest', description: 'Latinx games festival + Latinx Game Awards (shown at GDC).' },
+    { id: 'org-creativebrief', name: 'Creative Brief', ig: '', site: 'creativebrief.gg', description: 'Bi-monthly LA networking night for people who make & market games (Boomtown Brewery).' },
   ],
   // ONE events collection — shown in both the Art Fairs "Events" table and the Calendar.
   events: [
@@ -48,6 +52,7 @@ export const DEFAULT_DATA = {
   ],
   social: { reddit: [], discord: [] },
   weekly: [],
+  feedState: { dismissed: [], added: {} },
 };
 
 export function getInitialData() {

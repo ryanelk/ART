@@ -31,6 +31,9 @@ export function migrateData(data) {
   if (!Array.isArray(data.social.reddit)) data.social.reddit = [];
   if (!Array.isArray(data.social.discord)) data.social.discord = [];
   if (!Array.isArray(data.weekly)) data.weekly = clone(DEFAULT_DATA.weekly);
+  if (!data.feedState || typeof data.feedState !== 'object') data.feedState = { dismissed: [], added: {} };
+  if (!Array.isArray(data.feedState.dismissed)) data.feedState.dismissed = [];
+  if (!data.feedState.added || typeof data.feedState.added !== 'object') data.feedState.added = {};
 
   // Legacy: a separate `fairs` list -> merge into the unified events list.
   if (Array.isArray(data.fairs)) {
@@ -64,6 +67,32 @@ export function migrateData(data) {
     return ev;
   });
 
+  // Reconcile organizers BY NAME so Ryan's own app-added orgs merge cleanly
+  // (pick up handles / the Takumi rename) instead of duplicating on deploy.
+  const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const KNOWN_ORGS = [
+    { name: 'Takumi Alley',          ig: 'takumialley',     site: '',                  match: ['takumi alley', 'takumi valley'],               description: 'Artist market & events in Little Tokyo (watch JACCC listings + their IG).' },
+    { name: '11:11',                 ig: '1111.projects',   site: '',                  match: ['11 11'],                                       description: 'SFV-based organizer of artists.' },
+    { name: 'IndieToy',              ig: 'indietoy.la',     site: '',                  match: ['indietoy'],                                    description: 'Organizer focused on physical toys; runs IndieToyCon.' },
+    { name: 'Gallery Nucleus',       ig: 'gallerynucleus',  site: 'gallerynucleus.com', match: ['gallery nucleus'],                            description: 'Art gallery (Alhambra) that hosts shows + events.' },
+    { name: 'Glitch City LA',        ig: 'glitchcityla',    site: '',                  match: ['glitch city la', 'glitch city'],               description: 'LA indie game collective; events via Luma / the LA indie meetup.' },
+    { name: 'Dames 4 Games',         ig: 'dames_4_games',   site: '',                  match: ['dames 4 games'],                               description: 'LA game community.' },
+    { name: 'Latinx Games Festival', ig: 'latinxgamesfest', site: '',                  match: ['latinx games festival', 'latinx games fest'], description: 'Latinx games festival + Latinx Game Awards (shown at GDC).' },
+    { name: 'Creative Brief',        ig: '',                site: 'creativebrief.gg',  match: ['creative brief'],                              description: 'Bi-monthly LA networking night for people who make & market games (Boomtown Brewery); odd-month pattern; shows community trailers/art.' },
+  ];
+  const findKnown = (nm) => { const n = norm(nm); return KNOWN_ORGS.find(k => norm(k.name) === n || k.match.includes(n)); };
+  // canonicalize existing records + backfill ig (never overwrite a set handle); ensure ig field exists
+  data.organizers = data.organizers.map(o => {
+    const k = findKnown(o.name);
+    if (k) return { ...o, name: k.name, ig: o.ig || k.ig, site: o.site || k.site || '' };
+    return { ...o, ig: o.ig || '', site: o.site || '' };
+  });
+  // add any known org Ryan doesn't already have (matched by name, not id)
+  KNOWN_ORGS.forEach(k => {
+    const has = data.organizers.some(o => norm(o.name) === norm(k.name) || k.match.includes(norm(o.name)));
+    if (!has) data.organizers.push({ id: 'org-' + norm(k.name).replace(/ /g, '-'), name: k.name, ig: k.ig, site: k.site || '', description: k.description });
+  });
   data.organizers = data.organizers.map((o, i) => ({ ...o, id: o.id || `o${i}_${Date.now()}` }));
+
   return data;
 }
