@@ -1,0 +1,116 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ART//Art Resource Tracker//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Art Resource Tracker
+BEGIN:VEVENT
+UID:seed-peachtober@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20261001
+DTEND;VALUE=DATE:20261101
+SUMMARY:Peachtober
+DESCRIPTION:Status: accepted\nDaily ink prompts (Peachtober list) — same 
+ span as Inktober\, friendlier prompts.
+END:VEVENT
+BEGIN:VEVENT
+UID:emtlw4qrbj6q4@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20260912
+DTEND;VALUE=DATE:20260914
+SUMMARY:IndieToyCon
+LOCATION:Gallery Nucleus
+DESCRIPTION:Status: want to apply\n11am–6pm
+END:VEVENT
+BEGIN:VEVENT
+UID:emtlw4qrb3lyu@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20260919
+DTEND;VALUE=DATE:20260921
+SUMMARY:Raz Fest 2026
+LOCATION:Gallery Nucleus
+DESCRIPTION:Status: want to apply\n11am–5pm
+END:VEVENT
+BEGIN:VEVENT
+UID:emtlw4qrboj13@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20261005
+DTEND;VALUE=DATE:20261006
+SUMMARY:Indie Game Night
+DESCRIPTION:Status: want to apply\n6pm–9pm
+END:VEVENT
+BEGIN:VEVENT
+UID:emtlw4qrb3i0d@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20261023
+DTEND;VALUE=DATE:20261026
+SUMMARY:Lightbox Expo
+DESCRIPTION:Status: want to apply
+END:VEVENT
+BEGIN:VEVENT
+UID:emtlw4qrbf1uq@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20261107
+DTEND;VALUE=DATE:20261108
+SUMMARY:LA Zine Fest
+DESCRIPTION:Status: want to apply
+END:VEVENT
+BEGIN:VEVENT
+UID:emtlw4qrbos86@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270706
+SUMMARY:Anime Expo
+LOCATION:LA Convention Center
+DESCRIPTION:Status: want to apply
+END:VEVENT
+BEGIN:VEVENT
+UID:emxqis2rzpx9s@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270305
+SUMMARY:GDC 2027
+LOCATION:Moscone Center\, San Francisco
+DESCRIPTION:Status: want to apply\nVia GDC — Game Developers Conference —
+  umbrella for alt.ctrl.GDC and the IGF awards below.\nLink: https://www.g
+ dconf.com/
+URL:https://www.gdconf.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:emxqis3n9lwro@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270305
+SUMMARY:alt.ctrl.GDC 2027 showcase
+LOCATION:Moscone Center\, San Francisco
+DESCRIPTION:Status: want to apply\nVia alt.ctrl.GDC — Alternative-control
+ ler games showcase at GDC. 2027 submissions already closed (Oct 30 2026)\
+ ; next call expected ~fall 2027.\nLink: https://www.gdconf.com/alt-ctrl-g
+ dc
+URL:https://www.gdconf.com/alt-ctrl-gdc
+END:VEVENT
+BEGIN:VEVENT
+UID:emxqis7bxv7w3@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:IGF 2027 Awards
+LOCATION:Moscone Center\, San Francisco
+DESCRIPTION:Status: want to apply\nVia IGF — Independent Games Festival a
+ wards at GDC. 2027 submissions closed Sep 13 2026\; IGF 2028 submissions 
+ expected to open ~Aug 2027.\nLink: https://igf.com/
+URL:https://igf.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:emxqis8rqe9po@art-resource-tracker
+DTSTAMP:20261217T010856Z
+DTSTART;VALUE=DATE:20271022
+DTEND;VALUE=DATE:20271025
+SUMMARY:LightBox Expo 2027
+LOCATION:Pasadena Convention Center
+DESCRIPTION:Status: want to apply\nVia LightBox Expo — Art / animation / 
+ illustration expo. Public hours Fri 12–6\, Sat 10–6\, Sun 10–5.\nLink: ht
+ tps://lightboxexpo.com/
+URL:https://lightboxexpo.com/
+END:VEVENT
+END:VCALENDAR
