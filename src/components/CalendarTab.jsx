@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import EventModal from './EventModal.jsx';
 import { MONTHS, iso, parseISO, dayDiff, fmtRange, newId, blankEvent, isISO } from '../lib/events.js';
+import { eventsToICS } from '../lib/ics.js';
 
 const LANE_TOP = 26, LANE_H = 21;
 
@@ -33,6 +34,16 @@ export default function CalendarTab({ data, updateData }) {
     setWeeklyText(''); setWeeklyAdding(false);
   };
   const removeWeekly = (id) => updateData(prev => ({ ...prev, weekly: (prev.weekly || []).filter(w => w.id !== id) }));
+
+  const exportICS = () => {
+    const blob = new Blob([eventsToICS(allEvents)], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'art-calendar.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const subUrl = (typeof location !== 'undefined' ? location.origin + import.meta.env.BASE_URL + 'calendar.ics' : '').replace(/^https?:/, 'webcal:');
 
   const openAdd = (presetDate) => {
     const start = presetDate || iso(new Date(viewY, viewM, Math.min(today.getDate(), new Date(viewY, viewM + 1, 0).getDate())));
@@ -100,6 +111,8 @@ export default function CalendarTab({ data, updateData }) {
         <span className="caltitle">{MONTHS[viewM]} {viewY}</span>
         <button className="ghost" onClick={goToday}>Today</button>
         <span className="spacer" />
+        <a className="ghost" href={subUrl} title="Subscribe in Apple Calendar (iPhone / Mac)">Subscribe</a>
+        <button className="ghost" onClick={exportICS}>Export .ics</button>
         <button className="addbtn" onClick={() => openAdd()}><span className="plus">＋</span> Add event</button>
       </div>
 
