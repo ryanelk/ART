@@ -66,6 +66,7 @@ export default function FeedTab({ data, updateData }) {
               {item.url ? <a href={item.url} target="_blank" rel="noreferrer">{item.title} ↗</a> : item.title}
             </div>
             <div className="feedwhen">{dateLabel(item)}</div>
+            {item.ig && <a className="feedig" href={"https://www.instagram.com/" + item.ig + "/"} target="_blank" rel="noreferrer">@{item.ig} ↗</a>}
             {item.summary && <div className="feedsum">{item.summary}</div>}
             <div className="feedacts">
               <button className="primary sm" onClick={() => addToCalendar(item)}>＋ Add to calendar</button>

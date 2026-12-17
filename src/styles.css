@@ -295,3 +295,6 @@ td .muted, .muted{color:var(--faint)}
 .feedrow-dim{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); color:var(--muted); font-size:13px}
 
 a.ghost{text-decoration:none; display:inline-flex; align-items:center; gap:6px}
+
+.feedig{font-size:12.5px; color:var(--accent-ink); text-decoration:none; font-weight:600; align-self:flex-start}
+.feedig:hover{text-decoration:underline}
